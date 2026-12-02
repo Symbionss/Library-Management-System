@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Home - Library Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+    body { display: flex; background: #F5F5F5; color: #1F2937; min-height: 100vh; }
+    /* Sidebar */
+    .sidebar { width: 230px; background: #262626; color: #FFF; padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; color: #ED1D25; font-weight: 700; font-size: 14px; }
+    .nav-item { padding: 12px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; color: #D1D5DB; margin-bottom: 6px; }
+    .nav-item.active, .nav-item:hover { background: #3F3F46; color: #FFF; font-weight: 600; }
+    /* Main Content */
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .topbar { background: #FFF; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .search-bar { width: 65%; padding: 10px 18px; border-radius: 20px; border: 1px solid #E5E7EB; background: #F5F5F5; outline: none; }
+    .profile { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: #ED1D25; color: #FFF; display: flex; align-items: center; justify-content: center; }
+    .content { padding: 28px 32px; }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; border-left: 4px solid #ED1D25; padding-left: 10px; }
+    /* Home Grid & Welcome Banner */
+    .home-top { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 28px; }
+    .book-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .book-card { background: #FFF; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .book-cover { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; color: rgba(255,255,255,0.45); }
+    .book-info { padding: 12px; }
+    .book-info h4 { font-size: 13px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-info p { font-size: 11px; color: #6B7280; }
+    .welcome-banner { background: #ED1D25; color: #FFF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+    .welcome-banner h2 { font-size: 20px; line-height: 1.4; }
+    .stats-row { display: flex; gap: 12px; margin-top: 20px; }
+    .stat-box { flex: 1; background: rgba(255,255,255,0.15); padding: 14px; border-radius: 10px; }
+    .stat-box h3 { font-size: 22px; }
+    .stat-box span { font-size: 11px; opacity: 0.9; }
+    /* Tables & Forms */
+    .panel { background: #FFF; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .form-inline { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .form-inline input, .form-inline select { padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 13px; }
+    .btn { padding: 8px 14px; background: #ED1D25; color: #FFF; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid #E5E7EB; text-align: left; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div>
+      <div class="brand">Library Management System</div>
+      <div class="nav-item active" onclick="switchTab('home', this)">Home</div>
+      <div class="nav-item" onclick="switchTab('katalog', this)">Katalog Buku (CRUD)</div>
+      <div class="nav-item" onclick="switchTab('anggota', this)">Data Anggota</div>
+      <div class="nav-item" onclick="switchTab('peminjaman', this)">Peminjaman & Pengembalian</div>
+    </div>
+    <div class="nav-item" onclick="window.location.href='index.html'">Sign Out</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <input type="text" id="search-input" class="search-bar" placeholder="Cari judul buku, penulis, atau kategori..." onkeyup="loadBooks(this.value)">
+      <div class="profile">
+        <span>Profil Pengguna</span>
+        <div class="avatar" id="user-avatar">AL</div>
+      </div>
+    </div>
+
+    <!-- TAB HOME -->
+    <div id="tab-home" class="content">
+      <div class="section-title">Recommended for you</div>
+      <div class="home-top">
+        <div class="book-grid" id="home-book-grid"></div>
+        <div class="welcome-banner">
+          <h2 id="welcome-text">Welcome to Library Management System, Alexa!</h2>
+          <div class="stats-row">
+            <div class="stat-box">
+              <h3 id="stat-books">0</h3>
+              <span>Available books</span>
+            </div>
+            <div class="stat-box">
+              <h3 id="stat-due">0</h3>
+              <span>Books Due</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB KATALOG BUKU -->
+    <div id="tab-katalog" class="content hidden">
+      <div class="section-title">Kelola Data Buku</div>
+      <div class="panel">
+        <div class="form-inline">
+          <input type="text" id="b-judul" placeholder="Judul Buku">
+          <input type="text" id="b-penulis" placeholder="Penulis">
+          <input type="text" id="b-kategori" placeholder="Kategori">
+          <input type="number" id="b-stok" placeholder="Stok" style="width: 80px;">
+          <button class="btn" onclick="addBook()">+ Tambah Buku</button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Kategori</th><th>Stok</th><th>Aksi</th></tr></thead>
+          <tbody id="table-buku"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB ANGGOTA -->
+    <div id="tab-anggota" class="content hidden">
+      <div class="section-title">Kelola Data Anggota</div>
+      <div class="panel">
+        <div class="form-inline">
+          <input type="text" id="a-nama" placeholder="Nama Lengkap">
+          <input type="email" id="a-email" placeholder="Email">
+          <input type="text" id="a-telp" placeholder="No. Telepon">
+          <button class="btn" onclick="addMember()">+ Tambah Anggota</button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nama</th><th>Email</th><th>No. Telepon</th><th>Aksi</th></tr></thead>
+          <tbody id="table-anggota"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB PEMINJAMAN -->
+    <div id="tab-peminjaman" class="content hidden">
+      <div class="section-title">Transaksi Peminjaman & Pengembalian</div>
+      <div class="panel">
+        <div class="form-inline">
+          <select id="p-buku"></select>
+          <select id="p-anggota"></select>
+          <button class="btn" onclick="addLoan()">Pinjam Buku</button>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Buku</th><th>Anggota</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="table-peminjaman"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5000";
+    const uname = localStorage.getItem('username') || 'Alexa';
+    document.getElementById('welcome-text').innerText = `Welcome to Library Management System, ${uname}!`;
+    document.getElementById('user-avatar').innerText = uname.substring(0, 2).toUpperCase();
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.content').forEach(c => c.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function loadBooks(query = '') {
+      const res = await fetch(`${API_URL}/buku?q=${encodeURIComponent(query)}`);
+      const books = await res.json();
+      const totalStok = books.reduce((sum, b) => sum + b.stok, 0);
+      document.getElementById('stat-books').innerText = totalStok;
+
+      document.getElementById('home-book-grid').innerHTML = books.map(b => `
+        <div class="book-card">
+          <div class="book-cover" style="background:${b.color}">${b.judul[0]}</div>
+          <div class="book-info">
+            <h4>${b.judul}</h4>
+            <p>${b.penulis}</p>
+            <p style="color:#F59E0B; margin-top:4px;">★★★★★ ${b.rating} • Stok: ${b.stok}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('table-buku').innerHTML = books.map(b => `
+        <tr>
+          <td>${b.id_buku}</td><td>${b.judul}</td><td>${b.penulis}</td><td>${b.kategori}</td><td>${b.stok}</td>
+          <td><button class="btn btn-sm" onclick="deleteBook(${b.id_buku})">Hapus</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('p-buku').innerHTML = books.map(b => `<option value="${b.id_buku}">${b.judul} (Stok: ${b.stok})</option>`).join('');
+    }
+
+    async function addBook() {
+      const payload = {
+        judul: document.getElementById('b-judul').value,
+        penulis: document.getElementById('b-penulis').value,
+        kategori: document.getElementById('b-kategori').value,
+        stok: document.getElementById('b-stok').value || 1
+      };
+      await fetch(`${API_URL}/buku`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      loadBooks();
+    }
+
+    async function deleteBook(id) {
+      await fetch(`${API_URL}/buku/${id}`, { method: 'DELETE' });
+      loadBooks();
+    }
+
+    async function loadMembers() {
+      const res = await fetch(`${API_URL}/anggota`);
+      const members = await res.json();
+      document.getElementById('table-anggota').innerHTML = members.map(a => `
+        <tr>
+          <td>${a.id_anggota}</td><td>${a.nama}</td><td>${a.email}</td><td>${a.no_telepon}</td>
+          <td><button class="btn btn-sm" onclick="deleteMember(${a.id_anggota})">Hapus</button></td>
+        </tr>
+      `).join('');
+      document.getElementById('p-anggota').innerHTML = members.map(a => `<option value="${a.id_anggota}">${a.nama}</option>`).join('');
+    }
+
+    async function addMember() {
+      const payload = {
+        nama: document.getElementById('a-nama').value,
+        email: document.getElementById('a-email').value,
+        no_telepon: document.getElementById('a-telp').value
+      };
+      await fetch(`${API_URL}/anggota`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      loadMembers();
+    }
+
+    async function deleteMember(id) {
+      await fetch(`${API_URL}/anggota/${id}`, { method: 'DELETE' });
+      loadMembers();
+    }
+
+    async function loadLoans() {
+      const res = await fetch(`${API_URL}/peminjaman`);
+      const loans = await res.json();
+      const activeLoans = loans.filter(l => l.status === 'Dipinjam').length;
+      document.getElementById('stat-due').innerText = activeLoans;
+
+      document.getElementById('table-peminjaman').innerHTML = loans.map(l => `
+        <tr>
+          <td>${l.id_peminjaman}</td><td>${l.judul_buku}</td><td>${l.nama_anggota}</td>
+          <td>${l.tgl_pinjam}</td><td>${l.tgl_kembali || '-'}</td><td>${l.status}</td>
+          <td>${l.status === 'Dipinjam' ? `<button class="btn btn-sm" onclick="returnBook(${l.id_peminjaman})">Kembalikan</button>` : 'Selesai'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function addLoan() {
+      const payload = {
+        id_buku: document.getElementById('p-buku').value,
+        id_anggota: document.getElementById('p-anggota').value
+      };
+      const res = await fetch(`${API_URL}/peminjaman`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!res.ok) { const err = await res.json(); alert(err.error); }
+      loadBooks(); loadLoans();
+    }
+
+    async function returnBook(id) {
+      await fetch(`${API_URL}/peminjaman/${id}/kembali`, { method: 'PUT' });
+      loadBooks(); loadLoans();
+    }
+
+    // Inisialisasi data awal
+    loadBooks();
+    loadMembers();
+    loadLoans();
+  </script>
+</body>
+</html>
